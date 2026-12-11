@@ -79,6 +79,10 @@ M = {
     set_diagnostic = function ( bufnr, diagnostic )
         local namespace = vim.api.nvim_create_namespace( "zcli" )
 
+        if not bufnr or bufnr == 0 then
+            bufnr = vim.api.nvim_get_current_buf()
+        end
+
         -- vim.diagnostic.config( options, namespace )
 
         if diagnostic == nil or diagnostic == vim.NIL then
