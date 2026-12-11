@@ -1,5 +1,13 @@
 # Changelog
 
+### v1.5.3 (2026-12-11)
+
+**Bug fixes**:
+
+- \[PATCH] fix: handle missing buffer when setting diagnostics (● [4f310ec](https://github.com/neovim-plugins/zcli.nvim/commit/4f310ec); 👬 zdm)
+
+Compare with the previous release: [v1.5.2...v1.5.3](https://github.com/neovim-plugins/zcli.nvim/compare/v1.5.2...v1.5.3)
+
 ### v1.5.2 (2026-10-19)
 
 **Bug fixes:**
