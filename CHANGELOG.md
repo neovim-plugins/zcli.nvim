@@ -1,5 +1,13 @@
 # Changelog
 
+### v1.5.4 (2026-12-12)
+
+**Bug fixes**:
+
+- \[PATCH] fix: handle invalid buffers in fold updates (● [aea879c](https://github.com/neovim-plugins/zcli.nvim/commit/aea879c); 👬 zdm)
+
+Compare with the previous release: [v1.5.3...v1.5.4](https://github.com/neovim-plugins/zcli.nvim/compare/v1.5.3...v1.5.4)
+
 ### v1.5.3 (2026-12-11)
 
 **Bug fixes**:
