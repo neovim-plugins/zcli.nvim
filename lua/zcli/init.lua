@@ -4,11 +4,11 @@ vim.o.showmode = false
 
 M = {
     setup = function ( options )
-        require( "zcli/config" ).setup( options )
+        require( "zcli.config" ).setup( options )
 
-        require( "zcli/commands" ).setup()
+        require( "zcli.commands" ).setup()
 
-        require( "zcli/client" ).setup()
+        require( "zcli.client" ).setup()
     end,
 }
 

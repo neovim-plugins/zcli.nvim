@@ -1,8 +1,7 @@
-local api = require( "zcli/api" )
-local utils = require( "zcli/utils" )
+local api = require( "zcli.api" )
+local utils = require( "zcli.utils" )
 
 local function execute ( input )
-
     if not input.fargs[ 1 ] then
         utils.echoe( "Command is required" )
 

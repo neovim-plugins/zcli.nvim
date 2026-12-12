@@ -12,19 +12,15 @@ local error_level_hl = {
 local function has_treesitter ( bufnr )
     local highlighter = require( "vim.treesitter.highlighter" )
 
-    if highlighter.active[ bufnr ] then
-        return true
-    else
-        return false
-    end
+    return highlighter.active[ bufnr ] ~= nil
 end
 
 local function parse_treesitter ( bufnr )
     if not has_treesitter( bufnr ) then return end
 
-    local parser = vim.treesitter.get_parser( bufnr )
+    local ok, parser = pcall( vim.treesitter.get_parser, bufnr )
 
-    if not parser then return end
+    if not ok or not parser then return end
 
     -- DOCS: https://neovim.io/doc/user/treesitter.html#LanguageTree%3Aparse()
     parser:parse( true )
@@ -36,17 +32,8 @@ M = {
     echo = function ( message, level )
         vim.cmd( "redraw" )
 
-        local hl = error_level_hl[ level ]
-
-        if hl then
-            vim.cmd.echohl( hl )
-        end
-
-        vim.cmd.echo( '"' .. message .. '"' )
-
-        if hl then
-            vim.cmd.echohl( "None" )
-        end
+        -- the message is passed as is, so quotes, backslashes, etc. are safe
+        vim.api.nvim_echo( { { message, error_level_hl[ level ] } }, false, {} )
     end,
 
     echoc = function ( message )
@@ -63,7 +50,7 @@ M = {
 
     get_buffer = function ( bufnr )
         local eol = EOL[ vim.bo[ bufnr ].fileformat ]
-        local buffer = vim.fn.join( vim.fn.getline( 1, "$" ), eol )
+        local buffer = table.concat( vim.api.nvim_buf_get_lines( bufnr, 0, -1, false ), eol )
 
         if buffer ~= "" then
 
@@ -88,7 +75,7 @@ M = {
         if diagnostic == nil or diagnostic == vim.NIL then
             vim.diagnostic.reset( namespace, bufnr )
         else
-            for index, row in ipairs( diagnostic ) do
+            for _, row in ipairs( diagnostic ) do
                 for key, value in pairs( row ) do
                     if value == vim.NIL then
                         row[ key ] = nil
@@ -103,10 +90,12 @@ M = {
     end,
 
     open_diagnostics = function ()
-        if vim.fn.exists( ":Telescope" ) > 0 then
-            local namespace = vim.api.nvim_create_namespace( "zcli" )
+        local namespace = vim.api.nvim_create_namespace( "zcli" )
 
-            vim.cmd( "Telescope diagnostics bufnr=0 namespace=" .. namespace );
+        if vim.fn.exists( ":Telescope" ) > 0 then
+            vim.cmd( "Telescope diagnostics bufnr=0 namespace=" .. namespace )
+        else
+            vim.diagnostic.setloclist( { namespace = namespace } )
         end
     end,
 
@@ -124,9 +113,11 @@ M = {
             if not vim.api.nvim_buf_is_valid( bufnr ) then return end
 
             vim.api.nvim_buf_call( bufnr, function ()
-                vim.cmd.normal( "zx" )
 
-                vim.cmd.normal( "zz" )
+                -- `bang` ignores user mappings of `zx` and `zz`
+                vim.cmd.normal( { "zx", bang = true } )
+
+                vim.cmd.normal( { "zz", bang = true } )
             end )
         end )
     end,

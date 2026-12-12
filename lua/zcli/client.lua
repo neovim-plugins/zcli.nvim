@@ -1,5 +1,5 @@
-local config = require( "zcli/config" )
-local utils = require( "zcli/utils" )
+local config = require( "zcli.config" )
+local utils = require( "zcli.utils" )
 local client, server
 local M
 
@@ -46,6 +46,17 @@ local function start_client ()
                 client = nil
             end
         end,
+        on_exit = function ( code, signal, client_id )
+
+            -- the exited client can be an old one, don't drop the new one
+            if client and client.id == client_id then
+                client = nil
+            end
+        end,
+    }, {
+
+        -- don't attach to the current buffer, buffers are attached explicitly
+        attach = false,
     } )
 
     return id and vim.lsp.get_client_by_id( id ) or nil
@@ -55,7 +66,7 @@ M = {
     setup = function ()
         if config.auto_attach then
             vim.api.nvim_create_autocmd( { "BufFilePost", "BufRead", "BufNewFile", "BufWritePost" }, {
-                -- group = "zcli",
+                group = vim.api.nvim_create_augroup( "zcli", {} ),
                 desc = "zcli: attach",
                 callback = function ( args )
                     M.attach( args.buf )
@@ -65,9 +76,11 @@ M = {
     end,
 
     get = function ()
-        if client then
+        if client and not client:is_stopped() then
             return client
         end
+
+        client = nil
 
         if not test_rpc() then
             utils.echoc( "Spawn zcli RPC server..." )
@@ -89,6 +102,12 @@ M = {
     end,
 
     attach = function ( bufnr )
+
+        -- skip service buffers (terminals, floating windows, etc.)
+        if not vim.api.nvim_buf_is_loaded( bufnr ) or vim.bo[ bufnr ].buftype ~= "" then
+            return
+        end
+
         local c = M.get()
 
         if c then

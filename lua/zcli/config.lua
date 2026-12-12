@@ -13,20 +13,22 @@ M = {
             options = {}
         end
 
-        for key, value in pairs( OPTIONS ) do
-            if options[ key ] then
+        for key in pairs( OPTIONS ) do
+            if key ~= "ignored_filetypes" and options[ key ] ~= nil then
                 OPTIONS[ key ] = options[ key ]
             end
         end
 
-        -- prepare ignored_filetypes
-        local ignored_filetypes = {};
+        -- `ignored_filetypes` is passed as a list and is stored as a set
+        if options.ignored_filetypes ~= nil then
+            local ignored_filetypes = {}
 
-        for _, value in pairs( OPTIONS.ignored_filetypes ) do
-            ignored_filetypes[ value ] = true
+            for _, value in ipairs( options.ignored_filetypes ) do
+                ignored_filetypes[ value ] = true
+            end
+
+            OPTIONS.ignored_filetypes = ignored_filetypes
         end
-
-        OPTIONS.ignored_filetypes = ignored_filetypes
     end,
 }
 
