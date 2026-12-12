@@ -1,5 +1,13 @@
 # Changelog
 
+### v1.5.5 (2026-12-12)
+
+**Bug fixes**:
+
+- \[PATCH] fix: improve lsp handling and buffer safety (● [d42f50a](https://github.com/neovim-plugins/zcli.nvim/commit/d42f50a); 👬 zdm)
+
+Compare with the previous release: [v1.5.4...v1.5.5](https://github.com/neovim-plugins/zcli.nvim/compare/v1.5.4...v1.5.5)
+
 ### v1.5.4 (2026-12-12)
 
 **Bug fixes**:
