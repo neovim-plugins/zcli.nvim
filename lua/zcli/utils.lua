@@ -111,7 +111,7 @@ M = {
     end,
 
     update_folds = function ( bufnr )
-        if not bufnr then
+        if not bufnr or bufnr == 0 then
             bufnr = vim.api.nvim_get_current_buf()
         end
 
@@ -119,6 +119,10 @@ M = {
         parse_treesitter( bufnr )
 
         vim.schedule( function ()
+
+            -- the buffer can be deleted before the scheduled callback runs
+            if not vim.api.nvim_buf_is_valid( bufnr ) then return end
+
             vim.api.nvim_buf_call( bufnr, function ()
                 vim.cmd.normal( "zx" )
 
